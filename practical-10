@@ -1,0 +1,62 @@
+
+#include <stdio.h>
+
+int parent[10];
+
+int find(int i) {
+    while (parent[i] != i)
+        i = parent[i];
+    return i;
+}
+
+void unite(int i, int j) {
+    parent[i] = j;
+}
+
+int main() {
+    int n, e, u[20], v[20], w[20];
+    int min, a, b, total = 0, count = 0;
+
+    printf("Enter number of vertices and edges: ");
+    scanf("%d%d", &n, &e);
+
+    printf("Enter edges (u v weight):\n");
+    for (int i = 0; i < e; i++)
+        scanf("%d%d%d", &u[i], &v[i], &w[i]);
+
+    for (int i = 0; i < n; i++)
+        parent[i] = i;
+
+    // Sort edges by weight
+    for (int i = 0; i < e - 1; i++) {
+        for (int j = 0; j < e - i - 1; j++) {
+            if (w[j] > w[j + 1]) {
+                int t;
+                t = w[j]; w[j] = w[j + 1]; w[j + 1] = t;
+                t = u[j]; u[j] = u[j + 1]; u[j + 1] = t;
+                t = v[j]; v[j] = v[j + 1]; v[j + 1] = t;
+            }
+        }
+    }
+
+    printf("Edges in Minimum Spanning Tree:\n");
+
+    for (int i = 0; i < e && count < n - 1; i++) {
+        a = find(u[i]);
+        b = find(v[i]);
+
+        if (a != b) {
+            printf("%d - %d : %d\n", u[i], v[i], w[i]);
+            total += w[i];
+            unite(a, b);
+            count++;
+        }
+    }
+
+    if (count != n - 1)
+        printf("Graph is disconnected.\n");
+    else
+        printf("Minimum Cost = %d\n", total);
+
+    return 0;
+}
